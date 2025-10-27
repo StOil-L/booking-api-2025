@@ -1,4 +1,4 @@
-package com.bcs.booking2025;
+package com.bcs.booking2025.main;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
