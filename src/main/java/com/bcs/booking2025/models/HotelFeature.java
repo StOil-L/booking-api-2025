@@ -7,13 +7,13 @@ public enum HotelFeature {
     EXTENDED_DAYTIME_RECEPTION,
     // 3-star
     LIMITED_ROOM_SERVICE, // scales with room capacity
-    SEVEN_DAYS_RECEPTION,
+    SEVEN_DAY_RECEPTION,
     // 4-star
     BAR, // scales with room capacity
     CONCIERGE_SERVICE,
     EXTENDED_ROOM_SERVICE, // scales with room capacity
     RESTAURANT, // scales with room capacity
-    TWENTY_FOUR_HOURS_RECEPTION,
+    TWENTY_FOUR_HOUR_RECEPTION,
     // 5-star
     VALET,
     PORTER,
