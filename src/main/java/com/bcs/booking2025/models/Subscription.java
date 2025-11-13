@@ -7,9 +7,6 @@ public class Subscription {
     private Client client;
     private Agency agency;
 
-    private String login;
-    private String password;
-
     private int rateInterval;
 
     private LocalDateTime firstChargeDate;
@@ -18,11 +15,9 @@ public class Subscription {
     public Subscription() {
     }
 
-    public Subscription(Client client, Agency agency, String login, String password, int rateInterval) {
+    public Subscription(Client client, Agency agency, int rateInterval) {
         this.client = client;
         this.agency = agency;
-        this.login = login;
-        this.password = password;
         this.rateInterval = rateInterval;
         LocalDateTime now = LocalDateTime.now().toLocalDate().atTime(0, 0, 0);
         this.firstChargeDate = now;
@@ -43,22 +38,6 @@ public class Subscription {
 
     public void setAgency(Agency agency) {
         this.agency = agency;
-    }
-
-    public String getLogin() {
-        return login;
-    }
-
-    public void setLogin(String login) {
-        this.login = login;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 
     public int getRateInterval() {
