@@ -36,7 +36,7 @@ public class Agency {
     }
 
     public void addPartneredHotelDiscount(Hotel hotel, float discount) {
-        this.partneredHotelDiscounts.put(hotel, discount);
+        if(discount > 0.0 && discount <= 1.0) this.partneredHotelDiscounts.put(hotel, discount);
     }
 
     public void removePartneredHotelDiscount(Hotel hotel) {
