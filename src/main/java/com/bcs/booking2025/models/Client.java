@@ -6,6 +6,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Clients are users that have a first and last name, as well as a wallet amount.
+ * <p>The latter allows them to book a hotel room and to subscribe to agencies. They are the only user role to be able
+ * to do so.</p>
+ */
 public class Client extends User {
     private String firstName;
     private String lastName;
@@ -76,6 +81,15 @@ public class Client extends User {
         this.walletAmount = walletAmount;
     }
 
+    /**
+     * Creates a new Booking object with the caller instance as the booking client, if the datespan allows it.
+     * <p>The booking is then added to the Database and the caller instance's list of bookings.</p>
+     * @param room the room booked by the client
+     * @param agency if the client is subscribed, the agency that provides the discount
+     * @param from the start date and time of the booking
+     * @param to the end date and time of the booking
+     * @param paymentType the type of payment
+     */
     public void book(Room room, Agency agency, LocalDateTime from, LocalDateTime to, PaymentType paymentType) {
         if(!room.hasOverlapsWithBooking(from, to)) {
             Booking booking = new Booking(room, this, agency, from, to, paymentType);
@@ -90,10 +104,19 @@ public class Client extends User {
         }
     }
 
+    /**
+     * Checks if the client has sufficient funds to pursue the transaction.
+     * @param price the price to compare with the client's <code>walletAmount</code>
+     * @return true if the client's <code>walletAmount</code> is greater than the <code>price</code> parameter
+     */
     public boolean hasSufficientFunds(float price) {
         return walletAmount >= price;
     }
 
+    /**
+     * Pays for the booking and deducts the booking's price off the client's wallet.
+     * @param booking the booking the client is paying for
+     */
     public void payBooking(Booking booking) {
         setWalletAmount(getWalletAmount() - booking.getPrice());
         booking.setPaid(true);

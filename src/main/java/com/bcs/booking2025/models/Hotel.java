@@ -5,6 +5,12 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * A hotel has a name and address (broken down in street, city, zip code and country). It is the sole owner of its
+ * rooms.
+ * <p>Although not linked, a hotel's star count and features are correlated. More information is available in the
+ * documentation of {@link com.bcs.booking2025.models.HotelFeature}.</p>
+ */
 public class Hotel {
 
     private String name;

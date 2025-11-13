@@ -2,6 +2,10 @@ package com.bcs.booking2025.models;
 
 import java.time.LocalDateTime;
 
+/**
+ * Subscriptions bind together an agency and a subscribing client. A rate interval, alongside a first and last charge
+ * date allow for easier tracking of fraudulent subscriptions.
+ */
 public class Subscription {
 
     private Client client;
@@ -64,12 +68,23 @@ public class Subscription {
         this.lastChargeDate = lastChargeDate;
     }
 
-    public LocalDateTime getNextChargeDate() {
+    /**
+     * Calculates the date at which the client is charged for subscription renewal.
+     * @return the next charge date for the client's subscription renewal
+     */
+    private LocalDateTime getNextChargeDate() {
         return lastChargeDate.plusMonths(rateInterval);
     }
 
+    /**
+     * Check if a subscription is fraudulent: if funds are insufficient the day after the next charge date.
+     * <p>This function is to be run in a scheduler every day in order to automate fraudulent subscription tracking.</p>
+     * <p>Fraudulent clients either before or on the day of the next charge, otherwise their subscription is
+     * deleted.</p>
+     * @return <code>true</code> if the client's funds are insufficient past the next charge date
+     */
     public boolean isFraudulent() {
         return !client.hasSufficientFunds(agency.getSubscriptionRate())
-                && LocalDateTime.now().getDayOfYear() == this.getNextChargeDate().getDayOfYear()+1;
+                && LocalDateTime.now().getDayOfYear() >= this.getNextChargeDate().getDayOfYear()+1;
     }
 }

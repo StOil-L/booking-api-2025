@@ -5,6 +5,9 @@ import com.bcs.booking2025.models.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * This mock database
+ */
 public enum Database {
     INSTANCE;
     private final List<Agency> agencies;

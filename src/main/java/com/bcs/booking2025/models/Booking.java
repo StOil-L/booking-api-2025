@@ -3,6 +3,12 @@ package com.bcs.booking2025.models;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * This object is the main focus of the Booking API (2025 Edition). It binds together a room, a client and booking
+ * details, such as the start and end date, the price and the payment status.
+ * <p>If the client is subscribed to an agency partnered with the hotel the room belongs to, the calculated price of
+ * the features from both room and hotel is discounted.</p>
+ */
 public class Booking {
 
     private Room bookedRoom;
@@ -122,10 +128,24 @@ public class Booking {
         this.paid = paid;
     }
 
+    /**
+     * Checks if a booking is considered fraudulent: unpaid after its end date.
+     * <p>This function is to be run every day by a scheduler in order to automate fraudulent booking tracking.</p>
+     * <p>Fraudulent clients have 30 days to pay for a booking, after which their account is deleted.</p>
+     * @return <code>true</code> if the booking is unpaid the day after its end date
+     */
     public boolean isFraudulent() {
         return LocalDateTime.now().getDayOfYear() >= toDateTime.getDayOfYear()+1 && !paid;
     }
 
+    /**
+     * Calculates the price of a booking based on the booking's <code>bookedRoom</code> and their features (in
+     * <code>bookedHotelFeatures</code> and <code>bookedRoomFeatures</code>).
+     * <p>If the client is subscribed to an agency partnered with the hotel the room belongs to, the total price is
+     * discounted by the corresponding percentage in the <code>bookedAgency</code>'s
+     * <code>partneredHotelDiscounts</code> map.</p>
+     * @return the calculated price value of a booking
+     */
     private float calculatePrice() {
         Float bookingAgencyDiscount = bookingAgency == null ? null :
                 bookingAgency.getPartneredHotelDiscounts().get(bookedRoom.getHotel());
@@ -138,6 +158,13 @@ public class Booking {
                 * (1.0f - (bookingAgencyDiscount == null ? 0 : bookingAgencyDiscount));
     }
 
+    /**
+     * Adjusts the hotel feature price depending on the feature value and the <code>capacity</code> of the booking's
+     * <code>bookedRoom</code>.
+     * <p>This method is used to calculate the final price of a booking.</p>
+     * @param hotelFeature the hotel feature to adjust the price of
+     * @return the adjusted hotel feature price based on capacity
+     */
     private float getScaledHotelFeaturePricing(HotelFeature hotelFeature) {
         final float featurePricing = bookedRoom.getHotel().getFeaturesPricing().get(hotelFeature);
         return switch (hotelFeature) {
@@ -147,6 +174,13 @@ public class Booking {
         };
     }
 
+    /**
+     * Adjusts the room feature price depending on the feature value and the <code>capacity</code> of the booking's
+     * <code>bookedRoom</code>.
+     * <p>This method is used to calculate the final price of a booking.</p>
+     * @param roomFeature the room feature to adjust the price of
+     * @return the adjusted room feature price based on capacity
+     */
     private float getScaledRoomFeaturePricing(RoomFeature roomFeature) {
         final float featurePricing = bookedRoom.getFeaturesPricing().get(roomFeature);
         return switch (roomFeature) {
@@ -155,6 +189,11 @@ public class Booking {
         };
     }
 
+    /**
+     * Populates this booking's <code>bookedHotelFeatures</code> and <code>bookedRoomFeatures</code> lists with the
+     * <code>room</code> parameter's hotel and room features.
+     * @param room the room to populate the booking's features from
+     */
     private void populateFeatures(Room room) {
         this.bookedHotelFeatures.addAll(room.getHotel().getFeaturesPricing().keySet());
         this.bookedRoomFeatures.addAll(room.getFeaturesPricing().keySet());

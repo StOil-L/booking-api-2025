@@ -6,6 +6,10 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * A room has a number, a capacity, and a list of priced features. It is bound to a hotel and involved in bookings.
+ * <p>Room listings are created by the hotel's staff.</p>
+ */
 public class Room {
 
     private Hotel hotel;
@@ -74,12 +78,24 @@ public class Room {
         this.upcomingBookings.remove(booking);
     }
 
+    /**
+     * Checks the list of upcoming bookings for datespan overlaps with the datespan parameters.
+     * @param from the start of the booking
+     * @param to the end of the booking
+     * @return true if there is no overlap between the datespan parameters and the datespan of upcoming bookings
+     */
     public boolean hasOverlapsWithBooking(LocalDateTime from, LocalDateTime to) {
         return this.upcomingBookings.stream().anyMatch(
                         booking -> dateTimeDuringBooking(from, booking) || dateTimeDuringBooking(to, booking)
         );
     }
 
+    /**
+     * Checks if the date and time are on a booking's datespan.
+     * @param time the date and time to check for overlaps
+     * @param booking the booking to get the datespan from
+     * @return <code>true</code> if the date and time are on the booking's datespan
+     */
     private boolean dateTimeDuringBooking(LocalDateTime time, Booking booking) {
         return time.isAfter(booking.getFromDateTime()) || time.isBefore(booking.getToDateTime());
     }

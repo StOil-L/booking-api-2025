@@ -1,5 +1,10 @@
 package com.bcs.booking2025.models;
 
+/**
+ * Agency staff are users with first and last names, bound to their respective agency.
+ * <p>They manage agency rates and approve the addition and removal of partnered hotels.</p>
+ * <p>More permissions are planned for agency staff to have in the future.</p>
+ */
 public class AgencyStaff extends User {
 
     private String firstName;

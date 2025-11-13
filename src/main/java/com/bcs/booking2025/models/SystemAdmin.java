@@ -2,8 +2,10 @@ package com.bcs.booking2025.models;
 
 import com.bcs.booking2025.data.Database;
 
-import java.util.List;
-
+/**
+ * System admins are the users with the most permissions on the API. They are able to delete any entity that isn't
+ * another system admin. All operations have a cascade effect on the database.
+ */
 public class SystemAdmin extends User {
 
     public SystemAdmin() {
@@ -14,6 +16,11 @@ public class SystemAdmin extends User {
         super(email, password, UserRole.SYSTEM_ADMIN);
     }
 
+    /**
+     * Deletes a user from the database.
+     * <p>Deleting a client from the database deletes their subscriptions as well.</p>
+     * @param user the user to be deleted from the database
+     */
     public void deleteUser(User user) {
         if(!(user instanceof SystemAdmin)) {
             if(user instanceof Client client) {
@@ -27,6 +34,10 @@ public class SystemAdmin extends User {
         }
     }
 
+    /**
+     * Deletes a room from the database.
+     * @param room the room to be deleted from the database
+     */
     public void deleteRoom(Room room) {
         room.getUpcomingBookings().forEach(upcomingBooking -> {
             upcomingBooking.setBookedRoom(null);
@@ -38,6 +49,10 @@ public class SystemAdmin extends User {
         Database.INSTANCE.getRooms().remove(room);
     }
 
+    /**
+     * Deletes a hotel from the database, including the hotel's agency partnerships.
+     * @param hotel the hotel to be deleted from the database
+     */
     public void deleteHotel(Hotel hotel) {
         hotel.getRooms().forEach(this::deleteRoom);
         Database.INSTANCE.getAgencies().stream()

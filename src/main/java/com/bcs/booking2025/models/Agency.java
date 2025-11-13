@@ -5,6 +5,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * An agency has a name and is partnered with hotels, with each having their own discount.
+ * They are involved in subscriptions and have their own rate, which subscribing clients need to pay for.
+ */
 public class Agency {
 
     private String name;
