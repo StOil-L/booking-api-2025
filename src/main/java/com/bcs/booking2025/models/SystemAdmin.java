@@ -18,7 +18,9 @@ public class SystemAdmin extends User {
         if(!(user instanceof SystemAdmin)) {
             if(user instanceof Client client) {
                 client.getSubscriptions()
-                        .forEach(subscription -> subscription.getAgency().removeSubscribedClient(subscription));
+                        .forEach(subscription ->
+                                subscription.getAgency().removeSubscribedClient(subscription));
+                Database.INSTANCE.getSubscriptions().removeAll(client.getSubscriptions());
                 client.getBookings().forEach(booking -> booking.setBookingClient(null));
             }
             Database.INSTANCE.getUsers().remove(user);
