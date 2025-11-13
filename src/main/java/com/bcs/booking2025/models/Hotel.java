@@ -26,7 +26,7 @@ public class Hotel {
         this.city = city;
         this.country = country;
         this.zipCode = zipCode;
-        this.starCount = starCount;
+        this.starCount = Math.clamp(starCount, 0, 5);
         this.rooms = new ArrayList<>();
         this.featuresPricing = new EnumMap<>(HotelFeature.class);
     }
