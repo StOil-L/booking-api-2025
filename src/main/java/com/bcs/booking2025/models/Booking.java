@@ -123,7 +123,7 @@ public class Booking {
     }
 
     public boolean isFraudulent() {
-        return LocalDateTime.now().isAfter(toDateTime) && !paid;
+        return LocalDateTime.now().getDayOfYear() >= toDateTime.getDayOfYear()+1 && !paid;
     }
 
     private float calculatePrice() {
