@@ -35,6 +35,16 @@ public class SystemAdmin extends User {
     }
 
     /**
+     * Deletes a booking from the database.
+     * @param booking the booking to be deleted from the database
+     */
+    public void deleteBooking(Booking booking) {
+        booking.getBookingClient().getBookings().remove(booking);
+        booking.getBookedRoom().getUpcomingBookings().remove(booking);
+        Database.INSTANCE.getBookings().remove(booking);
+    }
+
+    /**
      * Deletes a room from the database.
      * @param room the room to be deleted from the database
      */
@@ -62,5 +72,25 @@ public class SystemAdmin extends User {
                 .filter(user -> user instanceof HotelStaff && ((HotelStaff) user).getHotel().equals(hotel))
                 .forEach(user -> ((HotelStaff) user).setHotel(null));
         Database.INSTANCE.getHotels().remove(hotel);
+    }
+
+    /**
+     * Deletes an agency from the database.
+     * @param agency the agency to be deleted from the database
+     */
+    public void deleteAgency(Agency agency) {
+        agency.getSubscribedClients().forEach(subscription ->
+                subscription.getClient().getSubscriptions().remove(subscription));
+        Database.INSTANCE.getAgencies().remove(agency);
+    }
+
+    /**
+     * Deletes a subscription from the database.
+     * @param subscription the subscription to be deleted from the database
+     */
+    public void deleteSubscription(Subscription subscription) {
+        subscription.getAgency().removeSubscribedClient(subscription);
+        subscription.getClient().getSubscriptions().remove(subscription);
+        Database.INSTANCE.getSubscriptions().remove(subscription);
     }
 }
