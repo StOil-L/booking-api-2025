@@ -2,16 +2,25 @@ package com.bcs.booking2025.models;
 
 import com.bcs.booking2025.data.Database;
 
+import jakarta.persistence.*;
 import java.util.Map;
 
 /**
  * Hotel staff are users with a first and last name. They manage their respective hotel's room listings and can approve
  * bookings when clients check in during reception.
  */
+@Entity
+@DiscriminatorValue("HOTEL_STAFF")
 public class HotelStaff extends User {
+
+    @Column(nullable = false)
     private String firstName;
+
+    @Column(nullable = false)
     private String lastName;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hotel_id", nullable = false)
     private Hotel hotel;
 
     public HotelStaff() {

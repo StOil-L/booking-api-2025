@@ -1,5 +1,6 @@
 package com.bcs.booking2025.models;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -10,14 +11,40 @@ import java.util.Map;
  * A room has a number, a capacity, and a list of priced features. It is bound to a hotel and involved in bookings.
  * <p>Room listings are created by the hotel's staff.</p>
  */
+@Entity
+@Table(name = "room")
 public class Room {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "hotel_id", nullable = false)
     private Hotel hotel;
 
+    @Column(nullable = false)
     private int number;
+
+    @Column(nullable = false)
     private int capacity;
-    private Map<RoomFeature, Float> featuresPricing;
-    private List<Booking> upcomingBookings;
+
+    @ElementCollection
+    @CollectionTable(
+            name = "room_feature_pricing",
+            joinColumns = @JoinColumn(name = "room_id")
+    )
+    @MapKeyEnumerated(EnumType.STRING)
+    @MapKeyColumn(name = "feature")
+    @Column(name = "price")
+    private Map<RoomFeature, Float> featuresPricing = new EnumMap<>(RoomFeature.class);
+
+    @OneToMany(
+            mappedBy = "bookedRoom",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<Booking> upcomingBookings = new ArrayList<>();
 
     public Room() {
     }

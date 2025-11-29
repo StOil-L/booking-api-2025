@@ -1,5 +1,6 @@
 package com.bcs.booking2025.models;
 
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -11,28 +12,62 @@ import java.util.Map;
  * <p>Although not linked, a hotel's star count and features are correlated. More information is available in the
  * documentation of {@link com.bcs.booking2025.models.HotelFeature}.</p>
  */
+@Entity
 public class Hotel {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
     private String name;
+
+    @Column(nullable = false)
     private String street;
+
+    @Column(nullable = false)
     private String city;
+
+    @Column(nullable = false)
     private String country;
+
+    @Column(nullable = false)
     private int zipCode;
 
+    @Column(nullable = false)
     private int starCount;
-    private List<Room> rooms;
-    private Map<HotelFeature, Float> featuresPricing;
 
-    public Hotel() {
-    }
+    @OneToMany(
+            mappedBy = "hotel",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<Room> rooms = new ArrayList<>();
 
-    public Hotel(String name, String street, String city, String country, int zipCode, int starCount) {
+    @ElementCollection
+    @CollectionTable(
+            name = "hotel_feature_pricing",
+            joinColumns = @JoinColumn(name = "hotel_id")
+    )
+    @MapKeyEnumerated(EnumType.STRING)
+    @MapKeyColumn(name = "feature")
+    @Column(name = "price")
+    private Map<HotelFeature, Float> featuresPricing = new EnumMap<>(HotelFeature.class);
+
+    public Hotel() {}
+
+    public Hotel(String name, String street, String city, String country,
+                 int zipCode, int starCount) {
+
         this.name = name;
         this.street = street;
         this.city = city;
         this.country = country;
         this.zipCode = zipCode;
-        this.starCount = Math.clamp(starCount, 0, 5);
+
+        // JPA-safe clamping (Math.clamp doesn't exist in Java 17)
+        this.starCount = Math.max(0, Math.min(5, starCount));
+
         this.rooms = new ArrayList<>();
         this.featuresPricing = new EnumMap<>(HotelFeature.class);
     }

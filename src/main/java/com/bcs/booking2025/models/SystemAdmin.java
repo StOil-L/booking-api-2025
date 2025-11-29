@@ -1,11 +1,15 @@
 package com.bcs.booking2025.models;
 
 import com.bcs.booking2025.data.Database;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 
 /**
  * System admins are the users with the most permissions on the API. They are able to delete any entity that isn't
  * another system admin. All operations have a cascade effect on the database.
  */
+@Entity
+@DiscriminatorValue("SYSTEM_ADMIN")
 public class SystemAdmin extends User {
 
     public SystemAdmin() {
@@ -15,6 +19,8 @@ public class SystemAdmin extends User {
     public SystemAdmin(String email, String password) {
         super(email, password, UserRole.SYSTEM_ADMIN);
     }
+
+    //TODO: migrate methods into proper services
 
     /**
      * Deletes a user from the database.

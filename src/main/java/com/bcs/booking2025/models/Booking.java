@@ -1,6 +1,8 @@
 package com.bcs.booking2025.models;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -9,33 +11,83 @@ import java.util.List;
  * <p>If the client is subscribed to an agency partnered with the hotel the room belongs to, the calculated price of
  * the features from both room and hotel is discounted.</p>
  */
+@Entity
+@Table(name = "booking")
 public class Booking {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "room_id")
     private Room bookedRoom;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "client_id")
     private Client bookingClient;
-    private List<HotelFeature> bookedHotelFeatures;
-    private List<RoomFeature> bookedRoomFeatures;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "booking_hotel_features",
+            joinColumns = @JoinColumn(name = "booking_id")
+    )
+    @Column(name = "hotel_feature")
+    @Enumerated(EnumType.STRING)
+    private List<HotelFeature> bookedHotelFeatures = new ArrayList<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "booking_room_features",
+            joinColumns = @JoinColumn(name = "booking_id")
+    )
+    @Column(name = "room_feature")
+    @Enumerated(EnumType.STRING)
+    private List<RoomFeature> bookedRoomFeatures = new ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name = "agency_id")
     private Agency bookingAgency;
 
+    @Column(nullable = false)
     private LocalDateTime fromDateTime;
+
+    @Column(nullable = false)
     private LocalDateTime toDateTime;
+
+    @Column(nullable = false)
     private float price;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private PaymentType paymentType;
+
+    @Column(nullable = false)
     private boolean paid;
 
     public Booking() {
     }
 
-    public Booking(Room bookedRoom, Client bookingClient, Agency bookingAgency,
-                   LocalDateTime fromDateTime, LocalDateTime toDateTime, PaymentType paymentType) {
+    public Booking(Room bookedRoom,
+                   Client bookingClient,
+                   Agency bookingAgency,
+                   LocalDateTime fromDateTime,
+                   LocalDateTime toDateTime,
+                   PaymentType paymentType) {
+
         this.bookedRoom = bookedRoom;
         this.bookingClient = bookingClient;
+
+        this.bookedHotelFeatures = new ArrayList<>();
+        this.bookedRoomFeatures = new ArrayList<>();
+
         populateFeatures(bookedRoom);
+
         this.bookingAgency = bookingAgency;
         this.fromDateTime = fromDateTime;
         this.toDateTime = toDateTime;
         this.paymentType = paymentType;
+
         this.price = calculatePrice();
         this.paid = false;
     }

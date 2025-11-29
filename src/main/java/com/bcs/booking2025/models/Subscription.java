@@ -1,20 +1,33 @@
 package com.bcs.booking2025.models;
 
+import jakarta.persistence.*;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
  * Subscriptions bind together an agency and a subscribing client. A rate interval, alongside a first and last charge
  * date allow for easier tracking of fraudulent subscriptions.
  */
+@Entity
+@Table(name = "subscription")
 public class Subscription {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "client_id", nullable = false)
     private Client client;
+    @ManyToOne
+    @JoinColumn(name = "agency_id", nullable = false)
     private Agency agency;
 
     private int rateInterval;
 
-    private LocalDateTime firstChargeDate;
-    private LocalDateTime lastChargeDate;
+    private LocalDate firstChargeDate;
+    private LocalDate lastChargeDate;
 
     public Subscription() {
     }
@@ -23,9 +36,17 @@ public class Subscription {
         this.client = client;
         this.agency = agency;
         this.rateInterval = rateInterval;
-        LocalDateTime now = LocalDateTime.now().toLocalDate().atTime(0, 0, 0);
+        LocalDate now = LocalDateTime.now().toLocalDate();
         this.firstChargeDate = now;
         this.lastChargeDate = now;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public Client getClient() {
@@ -52,19 +73,19 @@ public class Subscription {
         this.rateInterval = rateInterval;
     }
 
-    public LocalDateTime getFirstChargeDate() {
+    public LocalDate getFirstChargeDate() {
         return firstChargeDate;
     }
 
-    public void setFirstChargeDate(LocalDateTime firstChargeDate) {
+    public void setFirstChargeDate(LocalDate firstChargeDate) {
         this.firstChargeDate = firstChargeDate;
     }
 
-    public LocalDateTime getLastChargeDate() {
+    public LocalDate getLastChargeDate() {
         return lastChargeDate;
     }
 
-    public void setLastChargeDate(LocalDateTime lastChargeDate) {
+    public void setLastChargeDate(LocalDate lastChargeDate) {
         this.lastChargeDate = lastChargeDate;
     }
 
@@ -72,7 +93,7 @@ public class Subscription {
      * Calculates the date at which the client is charged for subscription renewal.
      * @return the next charge date for the client's subscription renewal
      */
-    private LocalDateTime getNextChargeDate() {
+    private LocalDate getNextChargeDate() {
         return lastChargeDate.plusMonths(rateInterval);
     }
 

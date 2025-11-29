@@ -2,6 +2,7 @@ package com.bcs.booking2025.models;
 
 import com.bcs.booking2025.data.Database;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,75 +12,77 @@ import java.util.List;
  * <p>The latter allows them to book a hotel room and to subscribe to agencies. They are the only user role to be able
  * to do so.</p>
  */
+@Entity
+@DiscriminatorValue("CLIENT")
 public class Client extends User {
+
+    @Column(nullable = false)
     private String firstName;
+
+    @Column(nullable = false)
     private String lastName;
 
-    private List<Booking> bookings;
-    private List<Subscription> subscriptions;
+    @OneToMany(
+            mappedBy = "bookingClient",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<Booking> bookings = new ArrayList<>();
 
+    @OneToMany(
+            mappedBy = "client",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<Subscription> subscriptions = new ArrayList<>();
+
+    @Column(nullable = false)
     private float walletAmount;
 
     public Client() {
         super(UserRole.CLIENT);
     }
 
-    public Client(String email, String password, String firstName, String lastName) {
+    public Client(String email, String password,
+                  String firstName, String lastName) {
         super(email, password, UserRole.CLIENT);
         this.firstName = firstName;
         this.lastName = lastName;
-        this.bookings = new ArrayList<>();
-        this.subscriptions = new ArrayList<>();
         this.walletAmount = 0;
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
+    public String getFirstName() { return firstName; }
+    public void setFirstName(String firstName) { this.firstName = firstName; }
 
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
+    public String getLastName() { return lastName; }
+    public void setLastName(String lastName) { this.lastName = lastName; }
 
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public List<Booking> getBookings() {
-        return bookings;
-    }
+    public List<Booking> getBookings() { return bookings; }
 
     public void addBooking(Booking booking) {
-        this.bookings.add(booking);
+        booking.setBookingClient(this);
+        bookings.add(booking);
     }
 
     public void removeBooking(Booking booking) {
-        this.bookings.remove(booking);
+        bookings.remove(booking);
+        booking.setBookingClient(null);
     }
 
-    public List<Subscription> getSubscriptions() {
-        return subscriptions;
-    }
+    public List<Subscription> getSubscriptions() { return subscriptions; }
 
     public void addSubscription(Subscription subscription) {
-        this.subscriptions.add(subscription);
+        subscription.setClient(this);
+        subscriptions.add(subscription);
     }
 
     public void removeSubscription(Subscription subscription) {
-        this.subscriptions.remove(subscription);
+        subscriptions.remove(subscription);
+        subscription.setClient(null);
     }
 
-    public float getWalletAmount() {
-        return walletAmount;
-    }
-
-    public void setWalletAmount(float walletAmount) {
-        this.walletAmount = walletAmount;
-    }
+    public float getWalletAmount() { return walletAmount; }
+    public void setWalletAmount(float walletAmount) { this.walletAmount = walletAmount; }
 
     /**
      * Creates a new Booking object with the caller instance as the booking client, if the datespan allows it.

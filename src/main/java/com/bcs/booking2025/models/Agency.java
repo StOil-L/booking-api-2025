@@ -1,5 +1,8 @@
 package com.bcs.booking2025.models;
 
+import com.bcs.booking2025.models.joinentities.AgencyHotelDiscount;
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -9,42 +12,71 @@ import java.util.Map;
  * An agency has a name and is partnered with hotels, with each having their own discount.
  * They are involved in subscriptions and have their own rate, which subscribing clients need to pay for.
  */
+@Entity
+@Table(name = "agency")
 public class Agency {
 
-    private String name;
-    private Map<Hotel, Float> partneredHotelDiscounts;
-    private List<Subscription> subscribedClients;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
+    @Column(nullable = false, unique = true)
+    private String name;
+
+    /**
+     * Mapping for Map<Hotel, Float> requires a join entity:
+     * AgencyHotelDiscount holds (agency_id, hotel_id, discount)
+     */
+    @OneToMany(
+            mappedBy = "agency",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @MapKey(name = "hotel")  // use the hotel relation as map key
+    private Map<Hotel, AgencyHotelDiscount> partneredHotelDiscounts = new HashMap<>();
+
+    @OneToMany(
+            mappedBy = "agency",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<Subscription> subscribedClients = new ArrayList<>();
+
+    @Column(nullable = false)
     private float subscriptionRate;
 
-    public Agency() {
-    }
+    public Agency() {}
 
     public Agency(String name, float subscriptionRate) {
         this.name = name;
-        this.partneredHotelDiscounts = new HashMap<>();
-        this.subscribedClients = new ArrayList<>();
         this.subscriptionRate = subscriptionRate;
     }
 
-    public String getName() {
-        return name;
-    }
+    public Long getId() { return id; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+    public String getName() { return name; }
 
+    public void setName(String name) { this.name = name; }
+
+    // Convert internal join-entity map → exposed Map<Hotel, Float>
+    @Transient
     public Map<Hotel, Float> getPartneredHotelDiscounts() {
-        return partneredHotelDiscounts;
+        Map<Hotel, Float> result = new HashMap<>();
+        partneredHotelDiscounts.forEach(
+                (hotel, phd) -> result.put(hotel, phd.getDiscount())
+        );
+        return result;
     }
 
     public void addPartneredHotelDiscount(Hotel hotel, float discount) {
-        if(discount > 0.0 && discount <= 1.0) this.partneredHotelDiscounts.put(hotel, discount);
+        if (discount <= 0.0f || discount > 1.0f) return;
+
+        AgencyHotelDiscount phd = new AgencyHotelDiscount(this, hotel, discount);
+        partneredHotelDiscounts.put(hotel, phd);
     }
 
     public void removePartneredHotelDiscount(Hotel hotel) {
-        this.partneredHotelDiscounts.remove(hotel);
+        partneredHotelDiscounts.remove(hotel);
     }
 
     public List<Subscription> getSubscribedClients() {
@@ -52,11 +84,13 @@ public class Agency {
     }
 
     public void addSubscribedClient(Subscription subscription) {
-        this.subscribedClients.add(subscription);
+        subscription.setAgency(this);
+        subscribedClients.add(subscription);
     }
 
     public void removeSubscribedClient(Subscription subscription) {
-        this.subscribedClients.remove(subscription);
+        subscribedClients.remove(subscription);
+        subscription.setAgency(null);
     }
 
     public float getSubscriptionRate() {
