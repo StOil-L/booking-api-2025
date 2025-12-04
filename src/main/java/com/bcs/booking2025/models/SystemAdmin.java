@@ -66,7 +66,7 @@ public class SystemAdmin extends User {
     }
 
     /**
-     * Deletes a hotel from the database, including the hotel's agency partnerships.
+     * Deletes a hotel from the database, including the hotel's rooms and agency partnerships.
      * @param hotel the hotel to be deleted from the database
      */
     public void deleteHotel(Hotel hotel) {
