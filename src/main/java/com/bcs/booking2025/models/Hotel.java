@@ -64,12 +64,7 @@ public class Hotel {
         this.city = city;
         this.country = country;
         this.zipCode = zipCode;
-
-        // JPA-safe clamping (Math.clamp doesn't exist in Java 17)
-        this.starCount = Math.max(0, Math.min(5, starCount));
-
-        this.rooms = new ArrayList<>();
-        this.featuresPricing = new EnumMap<>(HotelFeature.class);
+        this.starCount = Math.clamp(starCount, 0, 5);
     }
 
     public String getName() {
