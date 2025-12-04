@@ -42,7 +42,7 @@ public class Hotel {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
-    private List<Room> rooms = new ArrayList<>();
+    private final List<Room> rooms = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(
@@ -52,7 +52,7 @@ public class Hotel {
     @MapKeyEnumerated(EnumType.STRING)
     @MapKeyColumn(name = "feature")
     @Column(name = "price")
-    private Map<HotelFeature, Float> featuresPricing = new EnumMap<>(HotelFeature.class);
+    private final Map<HotelFeature, Float> featuresPricing = new EnumMap<>(HotelFeature.class);
 
     public Hotel() {}
 
@@ -117,10 +117,6 @@ public class Hotel {
 
     public List<Room> getRooms() {
         return rooms;
-    }
-
-    public void setRooms(List<Room> rooms) {
-        this.rooms = rooms;
     }
 
     public void addRoom(Room room) {

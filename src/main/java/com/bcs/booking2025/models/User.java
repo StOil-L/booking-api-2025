@@ -32,6 +32,7 @@ public abstract class User {
         this.role = role;
     }
 
+    // TODO: hash password through util class
     protected User(String email, String password, UserRole role) {
         this.email = email;
         this.password = password;

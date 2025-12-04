@@ -37,14 +37,14 @@ public class Room {
     @MapKeyEnumerated(EnumType.STRING)
     @MapKeyColumn(name = "feature")
     @Column(name = "price")
-    private Map<RoomFeature, Float> featuresPricing = new EnumMap<>(RoomFeature.class);
+    private final Map<RoomFeature, Float> featuresPricing = new EnumMap<>(RoomFeature.class);
 
     @OneToMany(
             mappedBy = "bookedRoom",
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
-    private List<Booking> upcomingBookings = new ArrayList<>();
+    private final List<Booking> upcomingBookings = new ArrayList<>();
 
     public Room() {
     }
@@ -53,8 +53,6 @@ public class Room {
         this.hotel = hotel;
         this.number = number;
         this.capacity = capacity;
-        this.featuresPricing = new EnumMap<>(RoomFeature.class);
-        this.upcomingBookings = new ArrayList<>();
     }
 
     public Hotel getHotel() {

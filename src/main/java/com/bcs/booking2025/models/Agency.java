@@ -1,6 +1,7 @@
 package com.bcs.booking2025.models;
 
 import com.bcs.booking2025.models.joinentities.AgencyHotelDiscount;
+import com.bcs.booking2025.utils.Constants;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -33,16 +34,16 @@ public class Agency {
             orphanRemoval = true
     )
     @MapKey(name = "hotel")  // use the hotel relation as map key
-    private Map<Hotel, AgencyHotelDiscount> partneredHotelDiscounts = new HashMap<>();
+    private final Map<Hotel, AgencyHotelDiscount> partneredHotelDiscounts = new HashMap<>();
 
     @OneToMany(
             mappedBy = "agency",
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
-    private List<Subscription> subscribedClients = new ArrayList<>();
+    private final List<Subscription> subscribedClients = new ArrayList<>();
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = Constants.DECIMAL_PRECISION)
     private float subscriptionRate;
 
     public Agency() {}
@@ -63,7 +64,8 @@ public class Agency {
     public Map<Hotel, Float> getPartneredHotelDiscounts() {
         Map<Hotel, Float> result = new HashMap<>();
         partneredHotelDiscounts.forEach(
-                (hotel, phd) -> result.put(hotel, phd.getDiscount())
+                (hotel, partneredHotelDiscount) -> result.put(hotel,
+                        partneredHotelDiscount.getDiscount())
         );
         return result;
     }
@@ -71,8 +73,8 @@ public class Agency {
     public void addPartneredHotelDiscount(Hotel hotel, float discount) {
         if (discount <= 0.0f || discount > 1.0f) return;
 
-        AgencyHotelDiscount phd = new AgencyHotelDiscount(this, hotel, discount);
-        partneredHotelDiscounts.put(hotel, phd);
+        AgencyHotelDiscount partneredHotelDiscount = new AgencyHotelDiscount(this, hotel, discount);
+        partneredHotelDiscounts.put(hotel, partneredHotelDiscount);
     }
 
     public void removePartneredHotelDiscount(Hotel hotel) {

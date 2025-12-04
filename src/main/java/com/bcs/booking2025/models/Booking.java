@@ -1,5 +1,6 @@
 package com.bcs.booking2025.models;
 
+import com.bcs.booking2025.utils.Constants;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -29,7 +30,7 @@ public class Booking {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
-            name = "booking_hotel_features",
+            name = "booked_hotel_features",
             joinColumns = @JoinColumn(name = "booking_id")
     )
     @Column(name = "hotel_feature")
@@ -38,7 +39,7 @@ public class Booking {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
-            name = "booking_room_features",
+            name = "booked_room_features",
             joinColumns = @JoinColumn(name = "booking_id")
     )
     @Column(name = "room_feature")
@@ -55,7 +56,7 @@ public class Booking {
     @Column(nullable = false)
     private LocalDateTime toDateTime;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = Constants.DECIMAL_PRECISION)
     private float price;
 
     @Enumerated(EnumType.STRING)

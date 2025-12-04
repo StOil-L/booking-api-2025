@@ -2,6 +2,7 @@ package com.bcs.booking2025.models;
 
 import com.bcs.booking2025.data.Database;
 
+import com.bcs.booking2025.utils.Constants;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -27,16 +28,16 @@ public class Client extends User {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
-    private List<Booking> bookings = new ArrayList<>();
+    private final List<Booking> bookings = new ArrayList<>();
 
     @OneToMany(
             mappedBy = "client",
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
-    private List<Subscription> subscriptions = new ArrayList<>();
+    private final List<Subscription> subscriptions = new ArrayList<>();
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = Constants.DECIMAL_PRECISION)
     private float walletAmount;
 
     public Client() {
