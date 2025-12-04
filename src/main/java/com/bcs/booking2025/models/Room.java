@@ -124,6 +124,7 @@ public class Room {
      * @return <code>true</code> if the date and time are on the booking's datespan
      */
     private boolean dateTimeDuringBooking(LocalDateTime time, Booking booking) {
-        return time.isAfter(booking.getFromDateTime()) || time.isBefore(booking.getToDateTime());
+        return (time.isAfter(booking.getFromDateTime()) || time.equals(booking.getFromDateTime())) &&
+                (time.isBefore(booking.getToDateTime()) || time.equals(booking.getToDateTime()));
     }
 }
